@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>生日祝福 · 幻灯片</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #FFF8DC;
+      color: #000;
+      font-family: "ZCOOL KuaiLe", sans-serif;
+      overflow: hidden;
+    }
+
+    /* 隐藏平台注入的底部横幅（尽力而为） */
+    .netlify-badge,
+    [data-netlify-badge],
+    [aria-label="Powered by Netlify"],
+    a[href*="netlify.com"][aria-label] {
+      display: none !important;
+    }
+
+    /* 每一“页” */
+    .slide {
+      width: 100vw;
+      height: 100vh;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 24px 130px;   /* 底部多留空间，避免被横幅挡住 */
+      overflow-y: auto;
+    }
+    .slide.active {
+      display: flex;
+      animation: fadeUp .6s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .p1 { background: #FFF8DC; }
+    .p2 { background: #FCE4EC; }
+    .p3 { background: #EDE7F6; }
+    .p4 { background: #E3F2FD; }
+
+    .cake { font-size: 64px; margin-bottom: 10px; }
+
+    h1 { color: #DAA520; font-size: 34px; margin-bottom: 18px; }
+    h2 { color: #C2185B; font-size: 24px; margin-bottom: 16px; }
+    p  {
+      font-size: 18px;
+      line-height: 1.9;
+      color: #222;
+      max-width: 420px;
+    }
+
+    /* 翻页按钮 */
+    .nav {
+      position: fixed;
+      bottom: 40px;   /* 往上挪，避开底部横幅 */
+      left: 0; right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      z-index: 3;
+    }
+    button {
+      padding: 10px 22px;
+      border: none;
+      border-radius: 20px;
+      background: #FFB6C1;
+      color: #4a2b33;
+      font-family: "ZCOOL KuaiLe", sans-serif;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .dots {
+      position: fixed;
+      bottom: 86px;
+      left: 0; right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      z-index: 3;
+    }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #bbb;
+    }
+    .dot.active { background: #C2185B; }
+
+    .float-heart, .confetti {
+      position: fixed;
+      top: -40px;
+      pointer-events: none;
+      z-index: 2;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 第 1 页：封面 -->
+  <section class="slide active p1">
+    <div class="cake">🎂</div>
+    <h1>Happy Birthday</h1>
+    <h2>我亲爱的潘紫晴</h2>
+    <p>点开下一页，收下我的生日祝福 🎂</p>
+  </section>
+
+  <!-- 第 2 页 -->
+  <section class="slide p2">
+    <h2>感谢命运的安排</h2>
+    <p>遇到你是我这生最美好的事，曾经的我认为我不需要女生的陪伴，只想活在自己的小世界里，可是上天给我否决了。九月十八日，我神鬼时差的找你打王者，然后就开始了我和你的相遇篇了。你的细微我都看在眼里，你的一点点小举动都在吸引着我，初期的我并没有意识到我已喜欢上你，等我回过头来，才发现自己已对你无法自拔。谢谢你出现在我的生命里，融入了我的世界里。</p>
+  </section>
+
+  <!-- 第 3 页 -->
+  <section class="slide p3">
+    <h2>我的祈愿</h2>
+    <p>我喜欢你的细腻，喜欢你对旁人温柔的态度，喜欢你的幽默细胞，喜欢你面对挫折却有接受的勇气。你对自己有要求，我看得出你有在精心打理自己，而且都十分的完美，论结果，你成功的将我迷住了。希望你能多吃自己爱吃的，不过也不能太挑食呀，好好吃饭，学业方面也是希望你可以读的更好，更轻松，尽快找到适合自己的读书方式呀，压力大了可以找我倾诉，有不会的题我们也可以一起讨论的。接下来就是些许愿了，祝你以后抽卡一发入魂，想要啥有啥，倒霉的事通通走开，不能说没有伤心的时刻，可是开心的事一定要比失落的多，天天开心，永远幸福。</p>
+  </section>
+
+  <!-- 第 4 页：结尾 -->
+  <section class="slide p4">
+    <div class="cake">🎉</div>
+    <h1>生日快乐 🎉</h1>
+    <p>我想要和你一起相处下去，作为一道光照进你的心房，让你可以依赖我。我们接下来也要继续创造属于我们俩的回忆，上课不经意对视，课间的小偶遇，放学的独处时光，周末的约会时刻，因为是你我才会期待呀。你很值得，我十分的肯定你，仰慕你呀，我喜欢你的一切。你所经历的也成功塑造了你的一切，责骂你的人哪怕是你本人我也不满意的。你很好，我想要一直陪着你，一起笑，一起哭，去看这个世界，去感受世间万物。往后的每一个生日，我都想陪你过。潘紫晴我爱你。</p>
+  </section>
+
+  <div class="dots" id="dots"></div>
+  <div class="nav">
+    <button id="prev">上一页</button>
+    <button id="next">下一页</button>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const dotsBox = document.getElementById('dots');
+    let current = 0;
+    let confettiDone = false;
+
+    slides.forEach((_, i) => {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i === 0 ? ' active' : '');
+      dotsBox.appendChild(d);
+    });
+    const dots = document.querySelectorAll('.dot');
+
+    function show(i) {
+      slides[current].classList.remove('active');
+      dots[current].classList.remove('active');
+      current = i;
+      slides[current].classList.add('active');
+      dots[current].classList.add('active');
+
+      if (current === slides.length - 1 && !confettiDone) {
+        confettiDone = true;
+        dropConfetti();
+      }
+    }
+
+    document.getElementById('prev').onclick = () => {
+      if (current > 0) show(current - 1);
+    };
+    document.getElementById('next').onclick = () => {
+      if (current < slides.length - 1) show(current + 1);
+    };
+
+    document.onkeydown = (e) => {
+      if (e.key === 'ArrowLeft' && current > 0) show(current - 1);
+      if (e.key === 'ArrowRight' && current < slides.length - 1) show(current + 1);
+    };
+
+    function spawnHeart() {
+      const h = document.createElement('div');
+      h.className = 'float-heart';
+      h.textContent = Math.random() > 0.5 ? '❤️' : '💛';
+      h.style.left = Math.random() * 100 + 'vw';
+      h.style.fontSize = 14 + Math.random() * 18 + 'px';
+      h.style.opacity = 0.5;
+      document.body.appendChild(h);
+      fall(h, true);
+      setTimeout(spawnHeart, 900);
+    }
+
+    document.body.addEventListener('click', (e) => {
+      const h = document.createElement('div');
+      h.className = 'float-heart';
+      h.textContent = '❤️';
+      h.style.left = e.clientX + 'px';
+      h.style.top = e.clientY + 'px';
+      h.style.fontSize = 18 + 'px';
+      h.style.opacity = 1;
+      document.body.appendChild(h);
+      rise(h);
+    });
+
+    function dropConfetti() {
+      const colors = ['#FFB6C1', '#FFD166', '#C2185B', '#8ECAE6', '#B497D6'];
+      for (let i = 0; i < 50; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.width = 6 + Math.random() * 8 + 'px';
+        c.style.height = 4 + Math.random() * 6 + 'px';
+        c.style.background = colors[Math.floor(Math.random() * colors.length)];
+        c.style.borderRadius = Math.random() > .5 ? '50%' : '2px';
+        document.body.appendChild(c);
+        fall(c, false);
+      }
+    }
+
+    function fall(el, rise) {
+      const dur = 2600 + Math.random() * 1800;
+      const start = performance.now();
+      const drift = Math.random() * 120 - 60;
+      function step(now) {
+        const t = (now - start) / dur;
+        if (t >= 1) { el.remove(); return; }
+        const y = rise ? (1 - t) * window.innerHeight : t * window.innerHeight * 1.1;
+        el.style.transform = `translate(${drift * t}px, ${y}px) rotate(${t * 360}deg)`;
+        el.style.opacity = 1 - t;
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function rise(el) {
+      const dur = 1600;
+      const start = performance.now();
+      function step(now) {
+        const t = (now - start) / dur;
+        if (t >= 1) { el.remove(); return; }
+        el.style.transform = `translateY(${ -t * 80 }px)`;
+        el.style.opacity = 1 - t;
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    spawnHeart();
+  </script>
+</body>
+</html>
