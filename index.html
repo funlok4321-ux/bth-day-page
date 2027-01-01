@@ -10,7 +10,11 @@
   <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
 
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
     body {
       background: #FFF8DC;
@@ -19,61 +23,196 @@
       overflow: hidden;
     }
 
-    /* 隐藏平台注入的底部横幅（尽力而为） */
-    .netlify-badge,
-    [data-netlify-badge],
-    [aria-label="Powered by Netlify"],
-    a[href*="netlify.com"][aria-label] {
-      display: none !important;
-    }
-
-    /* 每一“页” */
-    .slide {
-      width: 100vw;
-      height: 100vh;
-      display: none;
+    /* 答题页 */
+    #quiz {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 40px 24px 130px;   /* 底部多留空间，避免被横幅挡住 */
-      overflow-y: auto;
+      padding: 30px 24px;
+      background: linear-gradient(135deg, #FFF8DC, #FCE4EC);
+      transition: opacity 0.6s ease, visibility 0.6s ease;
     }
-    .slide.active {
+
+    #quiz.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #quiz h1 {
+      color: #DAA520;
+      font-size: 36px;
+      margin-bottom: 18px;
+    }
+
+    #quiz p {
+      color: #333;
+      font-size: 19px;
+      line-height: 1.8;
+      margin-bottom: 22px;
+    }
+
+    #answer {
+      width: min(360px, 90vw);
+      padding: 13px 16px;
+      border: 2px solid #F4A6B8;
+      border-radius: 18px;
+      font-family: inherit;
+      font-size: 18px;
+      text-align: center;
+      outline: none;
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    #answer:focus {
+      border-color: #C2185B;
+      box-shadow: 0 0 0 4px rgba(194, 24, 91, 0.12);
+    }
+
+    #quizTip {
+      min-height: 28px;
+      margin-top: 14px;
+      color: #C2185B;
+      font-size: 16px;
+    }
+
+    /* 第一次答对弹窗 */
+    #successPopup {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 24px;
+    }
+
+    #successPopup.show {
       display: flex;
-      animation: fadeUp .6s ease;
+      animation: popupFade 0.35s ease;
     }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to   { opacity: 1; transform: translateY(0); }
+
+    .popup-card {
+      max-width: 420px;
+      padding: 34px 28px;
+      border-radius: 28px;
+      background: #fff;
+      text-align: center;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
+      animation: popupZoom 0.45s cubic-bezier(.2, .9, .3, 1.3);
+    }
+
+    .popup-card .emoji {
+      font-size: 54px;
+      margin-bottom: 12px;
+    }
+
+    .popup-card h2 {
+      color: #C2185B;
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+
+    .popup-card p {
+      color: #444;
+      font-size: 17px;
+      line-height: 1.8;
+      margin-bottom: 22px;
+    }
+
+    @keyframes popupFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes popupZoom {
+      from {
+        opacity: 0;
+        transform: scale(0.82) translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    /* 幻灯片转场 */
+    .slide {
+      width: 100vw;
+      height: 100vh;
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 24px 130px;
+      overflow-y: auto;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(22px) scale(0.98);
+      transition:
+        opacity 0.7s ease,
+        transform 0.7s ease,
+        visibility 0.7s ease;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
     }
 
     .p1 { background: #FFF8DC; }
     .p2 { background: #FCE4EC; }
     .p3 { background: #EDE7F6; }
-    .p4 { background: #E3F2FD; }
+    .p4 { background: #FFF3E0; }
+    .p5 { background: #E3F2FD; }
+    .p6 { background: #F3E5F5; }
 
-    .cake { font-size: 64px; margin-bottom: 10px; }
+    .cake {
+      font-size: 64px;
+      margin-bottom: 10px;
+    }
 
-    h1 { color: #DAA520; font-size: 34px; margin-bottom: 18px; }
-    h2 { color: #C2185B; font-size: 24px; margin-bottom: 16px; }
-    p  {
+    h1 {
+      color: #DAA520;
+      font-size: 34px;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      color: #C2185B;
+      font-size: 24px;
+      margin-bottom: 16px;
+    }
+
+    p {
       font-size: 18px;
       line-height: 1.9;
       color: #222;
-      max-width: 420px;
+      max-width: 460px;
     }
 
     /* 翻页按钮 */
     .nav {
       position: fixed;
-      bottom: 40px;   /* 往上挪，避开底部横幅 */
-      left: 0; right: 0;
+      bottom: 40px;
+      left: 0;
+      right: 0;
       display: flex;
       justify-content: center;
       gap: 16px;
       z-index: 3;
     }
+
     button {
       padding: 10px 22px;
       border: none;
@@ -83,33 +222,125 @@
       font-family: "ZCOOL KuaiLe", sans-serif;
       font-size: 15px;
       cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
     }
+
+    button:hover {
+      transform: translateY(-2px);
+      background: #ff9faf;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
     .dots {
       position: fixed;
       bottom: 86px;
-      left: 0; right: 0;
+      left: 0;
+      right: 0;
       display: flex;
       justify-content: center;
       gap: 10px;
       z-index: 3;
     }
-    .dot {
-      width: 10px; height: 10px; border-radius: 50%;
-      background: #bbb;
-    }
-    .dot.active { background: #C2185B; }
 
-    .float-heart, .confetti {
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #bbb;
+      transition: background 0.3s ease, transform 0.3s ease;
+      cursor: pointer;
+    }
+
+    .dot.active {
+      background: #C2185B;
+      transform: scale(1.25);
+    }
+
+    #musicBtn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 10;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(255, 182, 193, 0.92);
+      font-size: 14px;
+    }
+
+    .float-heart,
+    .confetti {
       position: fixed;
       top: -40px;
       pointer-events: none;
       z-index: 2;
     }
+
+    @keyframes heartFloat {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.9;
+      }
+      100% {
+        transform: translateY(110vh) rotate(20deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0.8;
+      }
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 28px; }
+      h2 { font-size: 21px; }
+      p { font-size: 17px; }
+      .slide { padding: 36px 20px 145px; }
+    }
   </style>
 </head>
+
 <body>
 
-  <!-- 第 1 页：封面 -->
+  <!-- 答题页面 -->
+  <div id="quiz">
+    <h1>开门暗号</h1>
+    <p>我喜欢的是什么？</p>
+    <input
+      id="answer"
+      type="text"
+      autocomplete="off"
+      placeholder="在这里输入答案"
+    >
+    <div id="quizTip"></div>
+    <button id="submitAnswer">确认答案</button>
+  </div>
+
+  <!-- 第一次答对弹窗 -->
+  <div id="successPopup">
+    <div class="popup-card">
+      <div class="emoji">✨</div>
+      <h2>你好厉害！</h2>
+      <p>第一次就答对了，看来你真的很懂我。<br>接下来，收下这份生日祝福吧。</p>
+      <button id="popupContinue">继续</button>
+    </div>
+  </div>
+
+  <!-- 第 1 页 -->
   <section class="slide active p1">
     <div class="cake">🎂</div>
     <h1>Happy Birthday</h1>
@@ -126,41 +357,86 @@
   <!-- 第 3 页 -->
   <section class="slide p3">
     <h2></h2>
-    <p>我喜欢你的细腻，喜欢你对旁人温柔的态度，喜欢你的幽默细胞，喜欢你面对挫折却有接受的勇气。你对自己有要求，我看得出你有在精心打理自己，而且都十分的完美，论结果，你成功的将我迷住了。希望你可以多吃自己爱吃的东西，不过也不能太挑食呀，还是得好好吃饭呀😈。学业方面也是希望你可以读的更好，更轻松，尽快找到适合自己的读书方式呀，压力大了可以找我倾诉，有不会的题我们也可以一起讨论的。接下来就是些许愿了，祝你以后抽卡一发入魂，想要啥有啥，倒霉的事通通走开，不能说没有伤心的时刻，可是开心的事一定要比失落的多，天天开心，永远幸福。</p>
+    <p>我喜欢你的细腻，喜欢你对旁人温柔的态度，喜欢你的幽默细胞，喜欢你面对挫折却有接受的勇气。你对自己有要求，我看得出你有在精心打理自己，而且都十分的完美，论结果，你成功的将我迷住了。希望你可以多吃自己爱吃的东西，不过也不能太挑食呀，还是得好好吃饭呀😈。学业方面也是希望你可以读的更好，更轻松，尽快找到适合自己的读书方式呀，压力大了可以找我倾诉，有不会的题我们也可以一起讨论的。接下来就是些许愿了，祝你以后抽卡一发入魂，想要啥有啥，倒霉的事通通走开，不能说没有伤心的时刻，可是开心的事一定要比失落的多，希望你今后天天开心，永远幸福。</p>
   </section>
 
-  <!-- 第 4 页：结尾 -->
+  <!-- 第 4 页：新增页面 -->
   <section class="slide p4">
+    <div class="cake">💌</div>
+    <h2></h2>
+    <p>记得在初三那年，我听说了有个四川来的转学生，好像还长得挺好看的，那是我第一次听说你。可是呢，他们都喜欢叫你川妹，我觉得这个称号好像有点不怎么尊重人呀，于是便主动的问了你的名字，潘紫晴，挺不错的名字。然后你之前说我以前好像不怎么喜欢你，其实也不是的，那时候我也有注意到你的，不过说实话男女有别，我不太敢在你和女同学打球的时候单独加入的，我想起了，那时候我其实是有在四楼看着你打球的，先看看有谁再决定我要不要下去和你玩。然后去年的十月份我不是和你去打球了吗，那时候我还挺恍惚的，没想到命运能安排我们再次遇见啊。我是真喜欢和你玩的，毕竟wzl的话她和文迪谈过很尴尬，然后豆丁有点菜。。。总的来说，我才发现我以前就在注视着你了。</p>
+  </section>
+
+  <!-- 第 5 页：结尾 -->
+  <section class="slide p5">
     <div class="cake">🎉</div>
     <h1>生日快乐 🎉</h1>
-    <p>我想和你一直相处下去，像一道光照进你的心里，让你可以安心地依靠我。以后我们也要继续创造属于我们两个人的回忆：上课时不经意的对视，课间的小偶遇，放学时的独处时光，还有周末的约会。因为是你，我才会这么期待。你很值得，我一直都很肯定你，也很喜欢你的一切。你经历过的事情，让你成为了现在的你。即使是你自己责怪自己，我也会心疼。你真的很好，我想一直陪着你，和你一起笑，一起哭，一起看看这个世界，感受身边的一切。往后的每一个生日，我都想陪你过。我爱你，潘紫晴。</p>
+    <p>对于我的愿望，我想和你一直相处下去，像一道光照进你的心里，让你可以安心地依靠我。以后我们也要继续创造属于我们两个人的回忆：上课时不经意的对视，课间的小偶遇，放学时的独处时光，还有周末的约会。因为是你，我才会这么期待。你很值得，我一直都很肯定你，也很喜欢你的一切。你经历过的事情，让你成为了现在的你。即使是你自己责怪自己，我也会心疼。你真的很好，我想一直陪着你，和你一起笑，一起哭，一起看看这个世界，感受身边的一切。往后的每一个生日，我都想陪你过。</p>
+  </section>
+
+  <!-- 第 6 页：最后新增页面 -->
+  <section class="slide p6">
+    <div class="cake">🎁</div>
+    <h2>最后一页</h2>
+    <p>我还记得你的网易云听歌榜单最多的就是《TIME MACHINE》，这也是我为啥会用这首歌当背景音乐，对我来说呢，我也想穿越回初三，重新与你相逢，好好与你体验那没有一起经历过的时光呀，不过我也很知足了，这辈子能跟你玩到一起，甚至成为了情侣，我真是撞大运了好吧。所以最后呢，不要悲伤，不要难过，我会陪你到天荒地老的，就让我一直住在你的心里面吧。<br>我爱你呀，潘紫晴。</p>
   </section>
 
   <div class="dots" id="dots"></div>
+
   <div class="nav">
     <button id="prev">上一页</button>
     <button id="next">下一页</button>
   </div>
 
+  <button id="musicBtn">🎵 音乐：关</button>
+
+  <!-- 音乐文件必须和 HTML 放在同一个文件夹 -->
+  <audio id="bgm" src="bgm.mp3.mp3" preload="none" loop></audio>
+
   <script>
+    const quiz = document.getElementById('quiz');
+    const answerInput = document.getElementById('answer');
+    const submitAnswer = document.getElementById('submitAnswer');
+    const quizTip = document.getElementById('quizTip');
+    const successPopup = document.getElementById('successPopup');
+    const popupContinue = document.getElementById('popupContinue');
+
     const slides = document.querySelectorAll('.slide');
     const dotsBox = document.getElementById('dots');
+    const prevBtn = document.getElementById('prev');
+    const nextBtn = document.getElementById('next');
+    const musicBtn = document.getElementById('musicBtn');
+    const bgm = document.getElementById('bgm');
+
     let current = 0;
+    let firstTry = true;
+    let quizPassed = false;
     let confettiDone = false;
+    let musicOn = false;
+
+    // 音量：0 是静音，1 是最大声；0.2 比较小声
+    bgm.volume = 0.2;
 
     slides.forEach((_, i) => {
-      const d = document.createElement('div');
-      d.className = 'dot' + (i === 0 ? ' active' : '');
-      dotsBox.appendChild(d);
+      const dot = document.createElement('div');
+      dot.className = 'dot' + (i === 0 ? ' active' : '');
+      dot.addEventListener('click', () => show(i));
+      dotsBox.appendChild(dot);
     });
+
     const dots = document.querySelectorAll('.dot');
 
-    function show(i) {
+    function show(index) {
       slides[current].classList.remove('active');
       dots[current].classList.remove('active');
-      current = i;
+
+      current = index;
+
       slides[current].classList.add('active');
       dots[current].classList.add('active');
+
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === slides.length - 1;
 
       if (current === slides.length - 1 && !confettiDone) {
         confettiDone = true;
@@ -168,86 +444,120 @@
       }
     }
 
-    document.getElementById('prev').onclick = () => {
-      if (current > 0) show(current - 1);
-    };
-    document.getElementById('next').onclick = () => {
-      if (current < slides.length - 1) show(current + 1);
-    };
-
-    document.onkeydown = (e) => {
-      if (e.key === 'ArrowLeft' && current > 0) show(current - 1);
-      if (e.key === 'ArrowRight' && current < slides.length - 1) show(current + 1);
-    };
-
-    function spawnHeart() {
-      const h = document.createElement('div');
-      h.className = 'float-heart';
-      h.textContent = Math.random() > 0.5 ? '❤️' : '💛';
-      h.style.left = Math.random() * 100 + 'vw';
-      h.style.fontSize = 14 + Math.random() * 18 + 'px';
-      h.style.opacity = 0.5;
-      document.body.appendChild(h);
-      fall(h, true);
-      setTimeout(spawnHeart, 900);
+    function startMusic() {
+      bgm.play().then(() => {
+        musicOn = true;
+        musicBtn.textContent = '🎵 音乐：开';
+      }).catch(() => {
+        musicOn = false;
+        musicBtn.textContent = '🎵 音乐：关';
+      });
     }
 
-    document.body.addEventListener('click', (e) => {
-      const h = document.createElement('div');
-      h.className = 'float-heart';
-      h.textContent = '❤️';
-      h.style.left = e.clientX + 'px';
-      h.style.top = e.clientY + 'px';
-      h.style.fontSize = 18 + 'px';
-      h.style.opacity = 1;
-      document.body.appendChild(h);
-      rise(h);
+    function toggleMusic() {
+      if (!quizPassed) return;
+
+      if (musicOn) {
+        bgm.pause();
+        musicOn = false;
+        musicBtn.textContent = '🎵 音乐：关';
+      } else {
+        startMusic();
+      }
+    }
+
+    function checkAnswer() {
+      const value = answerInput.value.trim();
+
+      if (value === '潘紫晴') {
+        quizPassed = true;
+
+        if (firstTry) {
+          successPopup.classList.add('show');
+        } else {
+          enterSlides();
+        }
+      } else {
+        firstTry = false;
+        quizTip.textContent = '不对哦，再想想～';
+        answerInput.value = '';
+        answerInput.focus();
+      }
+    }
+
+    function enterSlides() {
+      quiz.classList.add('hide');
+      show(0);
+      startMusic();
+    }
+
+    submitAnswer.addEventListener('click', checkAnswer);
+
+    answerInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') checkAnswer();
     });
 
+    popupContinue.addEventListener('click', () => {
+      successPopup.classList.remove('show');
+      enterSlides();
+    });
+
+    prevBtn.addEventListener('click', () => {
+      if (current > 0) show(current - 1);
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (current < slides.length - 1) show(current + 1);
+    });
+
+    musicBtn.addEventListener('click', toggleMusic);
+
+    document.addEventListener('keydown', (event) => {
+      if (!quizPassed) return;
+
+      if (event.key === 'ArrowLeft' && current > 0) show(current - 1);
+      if (event.key === 'ArrowRight' && current < slides.length - 1) show(current + 1);
+    });
+
+    // 持续飘爱心
+    setInterval(() => {
+      if (!quizPassed) return;
+      createHeart();
+    }, 900);
+
+    function createHeart() {
+      const heart = document.createElement('div');
+      heart.className = 'float-heart';
+      heart.textContent = Math.random() > 0.5 ? '💗' : '✨';
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.fontSize = 16 + Math.random() * 18 + 'px';
+      heart.style.animation = `heartFloat ${3.5 + Math.random() * 2.5}s linear forwards`;
+      document.body.appendChild(heart);
+
+      setTimeout(() => heart.remove(), 6500);
+    }
+
+    // 最后一页撒花
     function dropConfetti() {
-      const colors = ['#FFB6C1', '#FFD166', '#C2185B', '#8ECAE6', '#B497D6'];
-      for (let i = 0; i < 50; i++) {
-        const c = document.createElement('div');
-        c.className = 'confetti';
-        c.style.left = Math.random() * 100 + 'vw';
-        c.style.width = 6 + Math.random() * 8 + 'px';
-        c.style.height = 4 + Math.random() * 6 + 'px';
-        c.style.background = colors[Math.floor(Math.random() * colors.length)];
-        c.style.borderRadius = Math.random() > .5 ? '50%' : '2px';
-        document.body.appendChild(c);
-        fall(c, false);
+      const emojis = ['🎉', '💖', '✨', '🎊', '🌸'];
+
+      for (let i = 0; i < 35; i++) {
+        const item = document.createElement('div');
+        item.className = 'confetti';
+        item.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        item.style.left = Math.random() * 100 + 'vw';
+        item.style.fontSize = 18 + Math.random() * 18 + 'px';
+        item.style.animation = `fall ${2.5 + Math.random() * 2.5}s linear forwards`;
+        document.body.appendChild(item);
+
+        setTimeout(() => item.remove(), 5000);
       }
     }
 
-    function fall(el, rise) {
-      const dur = 2600 + Math.random() * 1800;
-      const start = performance.now();
-      const drift = Math.random() * 120 - 60;
-      function step(now) {
-        const t = (now - start) / dur;
-        if (t >= 1) { el.remove(); return; }
-        const y = rise ? (1 - t) * window.innerHeight : t * window.innerHeight * 1.1;
-        el.style.transform = `translate(${drift * t}px, ${y}px) rotate(${t * 360}deg)`;
-        el.style.opacity = 1 - t;
-        requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    }
-
-    function rise(el) {
-      const dur = 1600;
-      const start = performance.now();
-      function step(now) {
-        const t = (now - start) / dur;
-        if (t >= 1) { el.remove(); return; }
-        el.style.transform = `translateY(${ -t * 80 }px)`;
-        el.style.opacity = 1 - t;
-        requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    }
-
-    spawnHeart();
+    prevBtn.disabled = true;
+    nextBtn.disabled = false;
+    answerInput.focus();
   </script>
 </body>
 </html>
+
